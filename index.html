@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sari-Sari Store Calculator</title>
+  <title>Sari-Sari Store Management and Purchase Calculator</title>
   <style>
     body {
       font-family: 'Courier New', Courier, monospace;
@@ -315,6 +315,60 @@
       margin-bottom: 15px;
       word-break: break-word;
     }
+
+    /* Purchased Items Matrix Representation Styling */
+    .matrix-section {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #ccc;
+    }
+    .matrix-equation {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.15rem;
+      color: #333;
+      overflow-x: auto;
+    }
+    .matrix-name {
+      font-style: italic;
+    }
+    .matrix-box {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(14px, auto));
+      column-gap: 10px;
+      row-gap: 4px;
+      padding: 4px 8px;
+      text-align: center;
+    }
+    /* Left Square Bracket */
+    .matrix-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 6px;
+      border-top: 1.5px solid #444;
+      border-bottom: 1.5px solid #444;
+      border-left: 1.5px solid #444;
+    }
+    /* Right Square Bracket */
+    .matrix-box::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 6px;
+      border-top: 1.5px solid #444;
+      border-bottom: 1.5px solid #444;
+      border-right: 1.5px solid #444;
+    }
+
     .inventory-list-table td {
       padding: 6px 4px;
       border-bottom: 1px dotted #ccc;
@@ -400,7 +454,7 @@
     <!-- TAB 1: HOME -->
     <div id="tab-home" class="tab-section active">
       <div class="card">
-        <h2>Sari-Sari Store Calculator</h2>
+        <h2>Sari-Sari Store Management and Purchase Calculator</h2>
         <div style="text-align: center; font-size: 0.85rem; margin-bottom: 10px; color: #555;">
           Click a category tile to view items
         </div>
@@ -469,6 +523,12 @@
         <div id="output" class="output-box">
           <div class="total-pay" id="total-display">Total Price to Pay: ₱0</div>
           <div class="dot-product">
+            <!-- Matrix representation inserted right above Dot product -->
+            <div class="matrix-section">
+              <strong>Purchased Items Matrix Representation:</strong>
+              <div class="matrix-equation" id="matrix-display"></div>
+            </div>
+
             <strong>Dot product:</strong><br />
             Step 1:<br />
             <span id="step-1"></span><br />
@@ -872,6 +932,7 @@
         return;
       }
 
+      let matrixCellsHtml = [];
       let step1Parts = [];
       let step2Parts = [];
       let grandTotal = 0;
@@ -881,10 +942,21 @@
         const price = parseFloat(row.querySelector(".price-input").value) || 0;
         const rowTotal = qty * price;
 
+        matrixCellsHtml.push(`<span>${qty}</span><span>${price}</span><span>${rowTotal}</span>`);
         step1Parts.push(`(${qty})(${price})`);
         step2Parts.push(`${rowTotal}`);
         grandTotal += rowTotal;
       });
+
+      // Render Matrix A = [Qty Price Total]
+      const matrixDisplay = document.getElementById("matrix-display");
+      matrixDisplay.innerHTML = `
+        <span class="matrix-name">A</span>
+        <span>=</span>
+        <div class="matrix-box">
+          ${matrixCellsHtml.join("")}
+        </div>
+      `;
 
       document.getElementById("total-display").textContent = `Total Price to Pay: ₱${grandTotal}`;
       document.getElementById("step-1").textContent = `  ${step1Parts.join(" + ")}`;
